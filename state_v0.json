@@ -1,0 +1,26 @@
+{
+  "coin": "ZEC",
+  "bal": 39.71,
+  "peak": 39.71,
+  "pos": {
+    "coin": "ZEC",
+    "side": "SHORT",
+    "entry": 874.62,
+    "sl": 883.5219642857143,
+    "tp": 856.5705,
+    "risk_u": 1.79,
+    "notional_u": 175.9
+  },
+  "positions": {
+    "ZEC": {
+      "coin": "ZEC",
+      "side": "SHORT",
+      "entry": 874.62,
+      "sl": 883.5219642857143,
+      "tp": 856.5705,
+      "risk_u": 1.79,
+      "notional_u": 175.9
+    }
+  },
+  "history": []
+}

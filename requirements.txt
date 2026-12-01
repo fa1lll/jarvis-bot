@@ -1,0 +1,9 @@
+numpy
+pandas
+scikit-learn
+lightgbm
+catboost
+joblib
+yfinance
+requests
+matplotlib
