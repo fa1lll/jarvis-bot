@@ -1,26 +1,80 @@
 {
   "coin": "ZEC",
-  "bal": 39.71,
+  "bal": 31.53,
   "peak": 39.71,
   "pos": {
-    "coin": "ZEC",
-    "side": "SHORT",
-    "entry": 874.62,
-    "sl": 883.5219642857143,
-    "tp": 856.5705,
-    "risk_u": 1.79,
-    "notional_u": 175.9
+    "coin": "XRP",
+    "side": "LONG",
+    "entry": 0.86539,
+    "sl": 0.86068475,
+    "tp": 0.87379455,
+    "risk_u": 0.71,
+    "notional_u": 130.6
   },
   "positions": {
-    "ZEC": {
-      "coin": "ZEC",
-      "side": "SHORT",
-      "entry": 874.62,
-      "sl": 883.5219642857143,
-      "tp": 856.5705,
-      "risk_u": 1.79,
-      "notional_u": 175.9
+    "SOL": {
+      "coin": "SOL",
+      "side": "LONG",
+      "entry": 67.987,
+      "sl": 67.54185,
+      "tp": 68.78213000000001,
+      "risk_u": 0.77,
+      "notional_u": 117.6
+    },
+    "BNB": {
+      "coin": "BNB",
+      "side": "LONG",
+      "entry": 517.91,
+      "sl": 515.503,
+      "tp": 522.2094,
+      "risk_u": 0.73,
+      "notional_u": 157.1
+    },
+    "XRP": {
+      "coin": "XRP",
+      "side": "LONG",
+      "entry": 0.86539,
+      "sl": 0.86068475,
+      "tp": 0.87379455,
+      "risk_u": 0.71,
+      "notional_u": 130.6
     }
   },
-  "history": []
+  "history": [
+    {
+      "time": "2026-12-03 16:54",
+      "coin": "ZEC",
+      "side": "SHORT",
+      "pnl": -1.87,
+      "bal": 37.84
+    },
+    {
+      "time": "2026-12-03 17:14",
+      "coin": "ETH",
+      "side": "LONG",
+      "pnl": -1.81,
+      "bal": 36.03
+    },
+    {
+      "time": "2026-12-03 17:14",
+      "coin": "SOL",
+      "side": "LONG",
+      "pnl": -1.8,
+      "bal": 34.23
+    },
+    {
+      "time": "2026-12-03 17:28",
+      "coin": "BNB",
+      "side": "LONG",
+      "pnl": -1.86,
+      "bal": 32.37
+    },
+    {
+      "time": "2026-12-03 17:35",
+      "coin": "XRP",
+      "side": "LONG",
+      "pnl": -0.84,
+      "bal": 31.53
+    }
+  ]
 }
