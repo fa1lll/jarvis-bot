@@ -78,7 +78,7 @@ def train_gold_brain(win=None):
  m1=lgb.LGBMClassifier(n_estimators=220,learning_rate=0.04,num_leaves=31,random_state=42,verbose=-1).fit(Xa,ya)
  m2=CatBoostClassifier(iterations=260,learning_rate=0.05,depth=6,random_seed=42,thread_count=-1,verbose=0).fit(Xa,ya)
  m3=ExtraTreesClassifier(n_estimators=180,max_depth=12,random_state=42,n_jobs=-1).fit(Xa.fillna(0),ya)
- pt=0.45*m1.predict_proba(Xa)+0.35*m2.predict_proba(Xa)+0.20*m3.predict_proba(Xa.fillna(0))
+ pt=0.45*m1.predict_proba(Xa)+0.35*m2.predict_proba(Xa)+0.20*m3.predict_proba(Xa.fillna(0));LIVE_PROBS[coin]={"px":px,"l":pl,"s":ps,"m":mp}
  ym=(np.where(pt[:,1]>pt[:,2],1,2)==ya).astype(int)
  mm=lgb.LGBMClassifier(n_estimators=120,learning_rate=0.04,num_leaves=15,random_state=42,verbose=-1).fit(Xa,ym)
  pl={"lgb":m1,"cat":m2,"et":m3,"meta":mm,"cols":cols,"trained_at":pd.Timestamp.now(tz="UTC").isoformat()}
@@ -97,6 +97,7 @@ def load_or_train_brain():
 STATE=load_state()
 BRAIN=joblib.load(MODEL_FILE) if os.path.exists(MODEL_FILE) else None
 HL_SHIELD=HyperliquidOrderflowShield(proxy_url=PROXY_URL or None)
+LIVE_PROBS={}
 LIVE_PROBS={}
 TG_BOT=TelegramChartNotifier(bot_token=TG_BOT_TOKEN,chat_id=TG_CHAT_ID,proxy_url=PROXY_URL or None)
 def check_1m_sniper_trigger(coin,side):
@@ -217,6 +218,7 @@ def scan_loop(win):
   time.sleep(8)
 
 
+TG_BOT.bind_live(STATE,LIVE_PROBS)
 if __name__=="__main__":
  print("[SERVER] Starting J.A.R.V.I.S. V0+ TOP-30 24/7...")
  scan_loop(None)
