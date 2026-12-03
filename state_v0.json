@@ -2,8 +2,25 @@
   "coin": "ETH",
   "bal": 31.53,
   "peak": 39.71,
-  "pos": null,
-  "positions": {},
-  "history": [],
-  "cache": {}
+  "pos": {
+    "coin": "ZEC",
+    "side": "SHORT",
+    "entry": 882.93,
+    "sl": 898.8095714285714,
+    "tp": 850.7328,
+    "risk_u": 0.71,
+    "notional_u": 39.5
+  },
+  "positions": {
+    "ZEC": {
+      "coin": "ZEC",
+      "side": "SHORT",
+      "entry": 882.93,
+      "sl": 898.8095714285714,
+      "tp": 850.7328,
+      "risk_u": 0.71,
+      "notional_u": 39.5
+    }
+  },
+  "history": []
 }
