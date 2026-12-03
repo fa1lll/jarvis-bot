@@ -162,7 +162,7 @@ def scan_loop(win):
     tt="🟢 Voshodyashiy (1H/4H)" if tu else "🔴 Nishodyashiy (1H/4H)"
     Xin=rl[BRAIN["cols"]]
     pr=0.45*BRAIN["lgb"].predict_proba(Xin)+0.35*BRAIN["cat"].predict_proba(Xin)+0.20*BRAIN["et"].predict_proba(Xin.fillna(0))
-    mp=float(BRAIN["meta"].predict_proba(Xin).ravel().item(1));pl,ps=float(pr.ravel().item(1)*100),float(pr.ravel().item(2)*100)
+    mp=float(BRAIN["meta"].predict_proba(Xin).ravel().item(1));pl,ps=float(pr.ravel().item(1)*100),float(pr.ravel().item(2)*100);LIVE_PROBS[coin]={"px":px,"l":pl,"s":ps,"m":mp}
     px=float(df5_m["c"].iloc[-1]);op=float(df5_m["o"].iloc[-1]);atr=float((df5_m["h"]-df5_m["l"]).rolling(14).mean().iloc[-1])
     pats=[]
     if rl.get("smc_bull_sweep_recent_15",pd.Series()).values.item()>0:pats.append("SMC Sweep Bull")
