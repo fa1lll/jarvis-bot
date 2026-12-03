@@ -11,6 +11,9 @@ class TelegramChartNotifier:
     def bind_live(self,s,p):
         self._st,self._pr=s,p
         if self.enabled: threading.Thread(target=self._poll,daemon=True).start()
+    def _mids(self):
+        try: return {k:float(v) for k,v in self.session.post("https://api.hyperliquid.xyz/info",json={"type":"allMids"},timeout=5).json().items()}
+        except Exception: return {}
     def send_text(self,text):
         if not self.enabled: return
         try: self.session.post(f"https://api.telegram.org/bot{self.bot_token}/sendMessage",data={"chat_id":self.chat_id,"text":text,"parse_mode":"HTML"},timeout=10)
@@ -37,10 +40,21 @@ class TelegramChartNotifier:
                     if str(m.get("chat",{}).get("id",""))!=self.chat_id: continue
                     t=(m.get("text") or "").strip().lower()
                     if t in ("/prob","/probs","/start"):
-                        ls=["📊 ЖИВЫЕ ВЕРОЯТНОСТИ (TOP-30):"]+[f"• {k}: L {v.get('l',0):.1f}% / S {v.get('s',0):.1f}% / Meta {v.get('m',0):.2f} (${v.get('px',0):.4f})" for k,v in (self._pr or {}).items()]
-                        self.send_text("\n".join(ls if len(ls)>1 else ["⏳ Сканер греется..."]))
+                        mids=self._mids(); pr=self._pr or {}
+                        ls=["📊 ЖИВЫЕ ВЕРОЯТНОСТИ (TOP-30):"]
+                        for k in ["ETH","SOL","BNB","XRP","ZEC"]:
+                            v=pr.get(k,{}); px=v.get("px",mids.get(k,0))
+                            ls.append(f"• {k} (${px:.4f}): L {v.get('l',0):.1f}% / S {v.get('s',0):.1f}% / Meta {v.get('m',0):.2f}")
+                        self.send_text("\n".join(ls))
                     elif t=="/status":
-                        st=self._st or {}; ps=st.get("positions",{})
-                        ls=[f"💰 Баланс: ${st.get('bal',0):.2f} (Поз: {len(ps)})"]+[f"• {k} {p['side']}: En ${p['entry']:.4f} / TP ${p['tp']:.4f} / SL ${p['sl']:.4f}" for k,p in ps.items()]
+                        st=self._st or {}; ps=st.get("positions",{}); mids=self._mids(); tot_u=0.0
+                        ls=[f"💰 Баланс: ${st.get('bal',0):.2f} (Активно: {len(ps)}/3)"]
+                        for k,p in ps.items():
+                            en=float(p["entry"]); cur=mids.get(k,en); sd=p["side"]; nu=float(p.get("notional",0))
+                            diff=(cur-en)/en if sd=="LONG" else (en-cur)/en
+                            upnl=nu*diff; tot_u+=upnl
+                            ls.append(f"• {k} {sd}: En ${en:.4f} - ${cur:.4f} ({upnl:+.2f}$ / {diff*100:+.2f}%) / TP ${p['tp']:.4f} / SL ${p['sl']:.4f}")
+                        if ps: ls.append(f"📈 Плавающий PnL: {tot_u:+.2f}$ (Эквити: ${st.get('bal',0)+tot_u:.2f})")
+                        else: ls.append("Открытых сделок сейчас нет.")
                         self.send_text("\n".join(ls))
             except Exception: time.sleep(5)
