@@ -41,6 +41,13 @@ class TelegramChartNotifier:
         buf.seek(0)
         return buf.read()
 
+    def send_text(self, text: str):
+        if not self.enabled: return
+        try:
+            self.session.post(f'https://telegram.org{self.bot_token}/sendMessage', data={'chat_id': self.chat_id, 'text': text, 'parse_mode': 'HTML'}, timeout=10)
+        except Exception as e:
+            print('[TG TEXT ERR]', e)
+
     def send_signal_with_chart(self, df_5m, coin, side, entry, sl, tp, prob, risk_usd, notional_usd, orderflow_note=""):
         img_bytes = self.render_setup_chart(df_5m, coin, side, entry, sl, tp, prob)
         with open("last_signal.png", "wb") as f:
@@ -65,4 +72,6 @@ class TelegramChartNotifier:
             r = self.session.post(url, data={"chat_id": self.chat_id, "caption": caption, "parse_mode": "HTML"}, files={"photo": ("setup.png", img_bytes, "image/png")}, timeout=10)
             r.raise_for_status()
         except Exception as e:
+            self.send_text(f'⚡ <b>ВХОД {coin} {side}</b>\nЦена: <code>${entry:.4f}</code>\nSL: <code>${sl:.4f}</code> / TP: <code>${tp:.4f}</code>\nВероятность: <b>{prob:.1f}%</b> / Риск: <b>${risk_usd:.2f}</b> (Объём: ${notional_usd:.1f})')
+            
             print(f"[TG Warning] {e}")
