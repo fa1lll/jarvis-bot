@@ -1,6 +1,6 @@
 import os,threading,time
 threading.Thread(target=lambda:(time.sleep(20800),os._exit(0)),daemon=True).start()
-import os,json,time,threading,joblib,webview
+import os,json,time,threading,joblib
 import numpy as np,pandas as pd,yfinance as yf,lightgbm as lgb
 from catboost import CatBoostClassifier
 from sklearn.ensemble import ExtraTreesClassifier
