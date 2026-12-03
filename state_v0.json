@@ -1,26 +1,16 @@
 {
   "coin": "ETH",
-  "bal": 31.53,
+  "bal": 30.8,
   "peak": 39.71,
-  "pos": {
-    "coin": "ZEC",
-    "side": "SHORT",
-    "entry": 882.93,
-    "sl": 898.8095714285714,
-    "tp": 850.7328,
-    "risk_u": 0.71,
-    "notional_u": 39.5
-  },
-  "positions": {
-    "ZEC": {
+  "pos": null,
+  "positions": {},
+  "history": [
+    {
+      "time": "2026-12-03 18:37",
       "coin": "ZEC",
       "side": "SHORT",
-      "entry": 882.93,
-      "sl": 898.8095714285714,
-      "tp": 850.7328,
-      "risk_u": 0.71,
-      "notional_u": 39.5
+      "pnl": -0.73,
+      "bal": 30.8
     }
-  },
-  "history": []
+  ]
 }
