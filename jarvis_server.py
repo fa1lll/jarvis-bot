@@ -11,8 +11,8 @@ from tg_notifier import TelegramChartNotifier
 COINS=["ETH","SOL","BNB","XRP","ZEC"]
 STATE_FILE,MODEL_FILE="state_v0.json","jarvis_brain_v0_gold.pkl"
 RISK_PCT,MAX_POS,HL_FEE=0.045,3,0.00045
-TG_BOT_TOKEN="9155809972:AAE20A42jR5yCED94t_FUgE9JrCmFNTTVy4"
-TG_CHAT_ID="1761798002"
+TG_BOT_TOKEN=os.environ.get("TG_TOKEN","")
+TG_CHAT_ID=os.environ.get("TG_CHAT_ID","")
 PROXY_URL=os.getenv("JARVIS_PROXY","")
 
 def load_state():

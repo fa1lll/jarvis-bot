@@ -7,3 +7,4 @@ joblib
 yfinance
 requests
 matplotlib
+mplfinance
