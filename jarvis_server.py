@@ -97,6 +97,7 @@ def load_or_train_brain():
 STATE=load_state()
 BRAIN=joblib.load(MODEL_FILE) if os.path.exists(MODEL_FILE) else None
 HL_SHIELD=HyperliquidOrderflowShield(proxy_url=PROXY_URL or None)
+LIVE_PROBS={}
 TG_BOT=TelegramChartNotifier(bot_token=TG_BOT_TOKEN,chat_id=TG_CHAT_ID,proxy_url=PROXY_URL or None)
 def check_1m_sniper_trigger(coin,side):
  try:

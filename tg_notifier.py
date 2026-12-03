@@ -1,84 +1,46 @@
-import io
-import requests
-import pandas as pd
-import mplfinance as mpf
-
-
+import io,os,threading,time,requests,pandas as pd,mplfinance as mpf
 class TelegramChartNotifier:
-    def __init__(self, bot_token: str = "", chat_id: str = "", proxy_url: str | None = None):
-        self.bot_token = bot_token.strip()
-        self.chat_id = str(chat_id).strip()
-        self.session = requests.Session()
-        if proxy_url:
-            self.session.proxies = {"http": proxy_url, "https": proxy_url}
-
+    def __init__(self,bot_token="",chat_id="",proxy_url=None):
+        self.bot_token=(bot_token or os.environ.get("TG_TOKEN","")).strip()
+        self.chat_id=str(chat_id or os.environ.get("TG_CHAT_ID","")).strip()
+        self.session=requests.Session()
+        if proxy_url: self.session.proxies={"http":proxy_url,"https":proxy_url}
+        self._st=None; self._pr=None; self._u=0
     @property
-    def enabled(self) -> bool:
-        return bool(self.bot_token and self.chat_id)
-
-    def render_setup_chart(self, df_5m: pd.DataFrame, coin: str, side: str, entry: float, sl: float, tp: float, prob: float) -> bytes:
-        plot_df = df_5m.tail(65).copy()
-        if not isinstance(plot_df.index, pd.DatetimeIndex):
-            if "t" in plot_df.columns:
-                plot_df.index = pd.to_datetime(plot_df["t"], unit="ms", utc=True).tz_convert("Europe/Moscow")
-            else:
-                plot_df.index = pd.date_range(end=pd.Timestamp.now(tz="Europe/Moscow"), periods=len(plot_df), freq="5min")
-
-        rename_map = {"o": "Open", "h": "High", "l": "Low", "c": "Close", "v": "Volume"}
-        plot_df = plot_df.rename(columns={k: v for k, v in rename_map.items() if k in plot_df.columns})
-
-        mc = mpf.make_marketcolors(up="#26a69a", down="#ef5350", edge="inherit", wick="inherit", volume="in")
-        style = mpf.make_mpf_style(base_mpf_style="nightclouds", marketcolors=mc, facecolor="#0d1117", figcolor="#0d1117", gridcolor="#1f2937", gridstyle="--")
-        hlines = dict(hlines=[tp, entry, sl], colors=["#00e676", "#38bdf8", "#ff5252"], linestyle=["-", "--", "-"], linewidths=[1.8, 1.4, 1.8])
-
-        buf = io.BytesIO()
-        mpf.plot(
-            plot_df[["Open", "High", "Low", "Close", "Volume"]],
-            type="candle", style=style, volume=True, hlines=hlines, mav=(9, 21),
-            title=f"J.A.R.V.I.S. V0 | {coin}-USD {side} ({prob:.1f}%)",
-            figsize=(10, 5.5), savefig=dict(fname=buf, dpi=130, bbox_inches="tight", facecolor="#0d1117"),
-        )
-        buf.seek(0)
-        return buf.read()
-
-    def send_text(self, text: str):
-        if not self.enabled: return
-        try:
-            self.session.post(f'https://telegram.org{self.bot_token}/sendMessage', data={'chat_id': self.chat_id, 'text': text, 'parse_mode': 'HTML'}, timeout=10)
-        except Exception as e:
-            self.send_text(f'VHOD {coin} {side} @ {entry} | TP {tp} | SL {sl} | {prob:.1f}%')
-            print('[TG TEXT ERR]', e)
-
+    def enabled(self): return bool(self.bot_token and self.chat_id)
+    def bind_live(self,s,p):
+        self._st,self._pr=s,p
+        if self.enabled: threading.Thread(target=self._poll,daemon=True).start()
     def send_text(self,text):
-        if self.enabled:
-            try: self.session.post('https://api.telegram.org/bot'+self.bot_token+chr(47)+'sendMessage',data={'chat_id':self.chat_id,'text':text,'parse_mode':'HTML'},timeout=10)
-            except Exception as e:
-            self.send_text(f'VHOD {coin} {side} @ {entry} | TP {tp} | SL {sl} | {prob:.1f}%') print(e)
-    def send_signal_with_chart(self, df_5m, coin, side, entry, sl, tp, prob, risk_usd, notional_usd, orderflow_note=""):
-        img_bytes = self.render_setup_chart(df_5m, coin, side, entry, sl, tp, prob)
-        with open("last_signal.png", "wb") as f:
-            f.write(img_bytes)
-
-        if not self.enabled:
-            print("[TG] Скриншот сохранён локально в D:\\jarvis\\last_signal.png")
-            return
-
-        icon = "🟢 ЛОНГ" if side == "LONG" else "🔴 ШОРТ"
-        caption = (
-            f"⚡ <b>J.A.R.V.I.S. V0 | {icon} {coin}-USD</b>\n"
-            f"🎯 Уверенность: <b>{prob:.1f}%</b>\n\n"
-            f"📍 Вход (Market 1m): <code>{entry:.4f}</code>\n"
-            f"🛑 Стоп (-2.5%): <code>{sl:.4f}</code>\n"
-            f"✅ Тейк (+4.5%): <code>{tp:.4f}</code>\n\n"
-            f"💰 Риск: <b>${risk_usd:.2f}</b> | Объём: <b>${notional_usd:.1f}</b>\n"
-            f"🛡 Hyperliquid: <i>{orderflow_note}</i>"
-        )
-        url = f"https://telegram.org{self.bot_token}/sendPhoto"
+        if not self.enabled: return
+        try: self.session.post(f"https://api.telegram.org/bot{self.bot_token}/sendMessage",data={"chat_id":self.chat_id,"text":text,"parse_mode":"HTML"},timeout=10)
+        except Exception as e: print("[TG ERR]",e,flush=True)
+    def send_signal_with_chart(self,df_5m,coin,side,entry,sl,tp,prob,risk_usd,notional_usd,reason=""):
+        if not self.enabled: return
+        cap=f"⚡ {L}b{G}ВХОД: {coin}-USD ({side}){L}/b{G}\n💵 Вход: {L}code{G}${entry:.4f}{L}/code{G}\n🎯 TP: {L}code{G}${tp:.4f}{L}/code{G} / 🛑 SL: {L}code{G}${sl:.4f}{L}/code{G}\n🧠 ИИ: {L}b{G}{prob:.1f}%{L}/b{G} / Риск: {L}b{G}${risk_usd:.2f}{L}/b{G} (Vol: ${notional_usd:.1f})"
         try:
-            r = self.session.post(url, data={"chat_id": self.chat_id, "caption": caption, "parse_mode": "HTML"}, files={"photo": ("setup.png", img_bytes, "image/png")}, timeout=10)
-            r.raise_for_status()
+            d=df_5m.tail(45).copy(); d.index=pd.to_datetime(d["t"],unit="ms"); d=d.rename(columns={"o":"Open","h":"High","l":"Low","c":"Close","v":"Volume"})
+            buf=io.BytesIO(); mpf.plot(d,type="candle",style="charles",hlines=dict(hlines=[entry,tp,sl],colors=["#38bdf8","#22c55e","#ef4444"],linestyle="--"),savefig=dict(fname=buf,dpi=120,bbox_inches="tight")); buf.seek(0)
+            r=self.session.post(f"https://api.telegram.org/bot{self.bot_token}/sendPhoto",data={"chat_id":self.chat_id,"caption":cap,"parse_mode":"HTML"},files={"photo":(f"{coin}.png",buf,"image/png")},timeout=15)
+            if r.status_code!=200: self.send_text(cap)
         except Exception as e:
-            self.send_text(f'VHOD {coin} {side} @ {entry} | TP {tp} | SL {sl} | {prob:.1f}%')
-            self.send_text(f'⚡ <b>ВХОД {coin} {side}</b>\nЦена: <code>${entry:.4f}</code>\nSL: <code>${sl:.4f}</code> / TP: <code>${tp:.4f}</code>\nВероятность: <b>{prob:.1f}%</b> / Риск: <b>${risk_usd:.2f}</b> (Объём: ${notional_usd:.1f})')
-            
-            print(f"[TG Warning] {e}")
+            print("[TG CHART FALLBACK]",e,flush=True); self.send_text(cap)
+    def send_close_report(self,coin,side,is_tp,en,ex,sl,tp,pnl,bal):
+        ic="✅ TAKE PROFIT" if is_tp else "❌ STOP LOSS"
+        self.send_text(f"{ic} - {L}b{G}{coin}-USD ({side}){L}/b{G}\n📊 Вход: {L}code{G}${en:.4f}{L}/code{G} - {L}code{G}${ex:.4f}{L}/code{G}\n🎯 TP: {L}code{G}${tp:.4f}{L}/code{G} / 🛑 SL: {L}code{G}${sl:.4f}{L}/code{G}\n💸 Итог: {L}b{G}{pnl:+.2f}${L}/b{G} / 💰 Баланс: {L}b{G}${bal:.2f}{L}/b{G}")
+    def _poll(self):
+        while True:
+            try:
+                r=self.session.get(f"https://api.telegram.org/bot{self.bot_token}/getUpdates",params={"offset":self._u+1,"timeout":20},timeout=25).json()
+                for x in r.get("result",[]):
+                    self._u=x["update_id"]; m=x.get("message",{})
+                    if str(m.get("chat",{}).get("id",""))!=self.chat_id: continue
+                    t=(m.get("text") or "").strip().lower()
+                    if t in ("/prob","/probs","/start"):
+                        ls=["📊 ЖИВЫЕ ВЕРОЯТНОСТИ (TOP-30):"]+[f"• {k}: L {v.get('l',0):.1f}% / S {v.get('s',0):.1f}% / Meta {v.get('m',0):.2f} (${v.get('px',0):.4f})" for k,v in (self._pr or {}).items()]
+                        self.send_text("\n".join(ls if len(ls)>1 else ["⏳ Сканер греется..."]))
+                    elif t=="/status":
+                        st=self._st or {}; ps=st.get("positions",{})
+                        ls=[f"💰 Баланс: ${st.get('bal',0):.2f} (Поз: {len(ps)})"]+[f"• {k} {p['side']}: En ${p['entry']:.4f} / TP ${p['tp']:.4f} / SL ${p['sl']:.4f}" for k,p in ps.items()]
+                        self.send_text("\n".join(ls))
+            except Exception: time.sleep(5)
