@@ -50,10 +50,10 @@ class TelegramChartNotifier:
                         st=self._st or {}; ps=st.get("positions",{}); mids=self._mids(); tot_u=0.0
                         ls=[f"💰 Баланс: ${st.get('bal',0):.2f} (Активно: {len(ps)}/3)"]
                         for k,p in ps.items():
-                            en=float(p["entry"]); cur=mids.get(k,en); sd=p["side"]; nu=float(p.get("notional",0))
+                            en=float(p["entry"]); cur=mids.get(k,en); sd=p["side"]; ru=float(p.get("risk_usd",p.get("ru",1.42))); sld=max(abs(en-float(p["sl"])),1e-9); vol=float(p.get("notional_usd",ru/(sld/en)))
                             diff=(cur-en)/en if sd=="LONG" else (en-cur)/en
-                            upnl=nu*diff; tot_u+=upnl
-                            ls.append(f"• {k} {sd}: En ${en:.4f} - ${cur:.4f} ({upnl:+.2f}$ / {diff*100:+.2f}%) / TP ${p['tp']:.4f} / SL ${p['sl']:.4f}")
+                            upnl=ru*((cur-en if sd=="LONG" else en-cur)/sld); tot_u+=upnl
+                            ls.append(f"• {k} {sd}: En ${en:.4f} - ${cur:.4f} ({upnl:+.2f}$ / {diff*100:+.2f}%) / Vol: ${vol:.1f} (Risk: ${ru:.2f}) / TP ${p['tp']:.4f} / SL ${p['sl']:.4f}")
                         if ps: ls.append(f"📈 Плавающий PnL: {tot_u:+.2f}$ (Эквити: ${st.get('bal',0)+tot_u:.2f})")
                         else: ls.append("Открытых сделок сейчас нет.")
                         self.send_text("\n".join(ls))
