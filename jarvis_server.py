@@ -85,7 +85,7 @@ def train_gold_brain(win=None):
  joblib.dump(pl,MODEL_FILE)
  if win:send(win,{"log":f"[{time.strftime('%H:%M:%S')}] V0+ GOLD obuchen!"})
  return pl
- def scan_loop(win):
+def scan_loop(win):
   global BRAIN
   if BRAIN is None:BRAIN=train_gold_brain(win)
  while True:
