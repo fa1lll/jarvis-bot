@@ -86,8 +86,8 @@ def train_gold_brain(win=None):
  if win:send(win,{"log":f"[{time.strftime('%H:%M:%S')}] V0+ GOLD obuchen!"})
  return pl
  def scan_loop(win):
- global BRAIN
- if BRAIN is None:BRAIN=train_gold_brain(win)
+  global BRAIN
+  if BRAIN is None:BRAIN=train_gold_brain(win)
  while True:
   try:
    if(pd.Timestamp.now(tz="UTC")-pd.Timestamp(BRAIN.get("trained_at","2020-01-01T00:00:00Z")))>=pd.Timedelta(hours=24):BRAIN=train_gold_brain(win)
