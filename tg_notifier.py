@@ -42,7 +42,7 @@ class TelegramChartNotifier:
                     if t in ("/prob","/probs","/start"):
                         mids=self._mids(); pr=self._pr or {}
                         ls=["📊 ЖИВЫЕ ВЕРОЯТНОСТИ (TOP-30):"]
-                        for k in ["BNB","SOL","XRP","AVAX"]
+                        for k in ["BNB","SOL","XRP","AVAX"]:
                             v=pr.get(k,{}); px=v.get("px",mids.get(k,0))
                             ls.append(f"• {k} (${px:.4f}): L {v.get('l',0):.1f}% / S {v.get('s',0):.1f}% / Meta {v.get('m',0):.2f}")
                         self.send_text("\n".join(ls))
