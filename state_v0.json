@@ -1,9 +1,45 @@
 {
   "coin": "ETH",
-  "bal": 30.8,
+  "bal": 26.3,
   "peak": 39.71,
-  "pos": null,
-  "positions": {},
+  "pos": {
+    "coin": "ZEC",
+    "side": "LONG",
+    "entry": 901.91,
+    "sl": 887.6440714285714,
+    "tp": 927.3919,
+    "risk_u": 0.59,
+    "notional_u": 37.3
+  },
+  "positions": {
+    "XRP": {
+      "coin": "XRP",
+      "side": "SHORT",
+      "entry": 0.84314,
+      "sl": 0.8503050714285715,
+      "tp": 0.8286122,
+      "risk_u": 0.59,
+      "notional_u": 69.4
+    },
+    "BNB": {
+      "coin": "BNB",
+      "side": "SHORT",
+      "entry": 508.52,
+      "sl": 511.91817857142854,
+      "tp": 501.62989999999996,
+      "risk_u": 0.59,
+      "notional_u": 88.3
+    },
+    "ZEC": {
+      "coin": "ZEC",
+      "side": "LONG",
+      "entry": 901.91,
+      "sl": 887.6440714285714,
+      "tp": 927.3919,
+      "risk_u": 0.59,
+      "notional_u": 37.3
+    }
+  },
   "history": [
     {
       "time": "2026-12-03 18:37",
@@ -11,6 +47,69 @@
       "side": "SHORT",
       "pnl": -0.73,
       "bal": 30.8
+    },
+    {
+      "time": "2026-12-04 03:05",
+      "coin": "XRP",
+      "side": "SHORT",
+      "pnl": -0.75,
+      "bal": 30.05
+    },
+    {
+      "time": "2026-12-04 03:35",
+      "coin": "XRP",
+      "side": "SHORT",
+      "pnl": -0.74,
+      "bal": 29.31
+    },
+    {
+      "time": "2026-12-04 04:08",
+      "coin": "BNB",
+      "side": "LONG",
+      "pnl": -0.75,
+      "bal": 28.56
+    },
+    {
+      "time": "2026-12-04 05:03",
+      "coin": "BNB",
+      "side": "LONG",
+      "pnl": -0.7,
+      "bal": 27.86
+    },
+    {
+      "time": "2026-12-04 05:34",
+      "coin": "ZEC",
+      "side": "LONG",
+      "pnl": -0.66,
+      "bal": 27.2
+    },
+    {
+      "time": "2026-12-04 05:55",
+      "coin": "XRP",
+      "side": "LONG",
+      "pnl": -0.7,
+      "bal": 26.5
+    },
+    {
+      "time": "2026-12-04 06:15",
+      "coin": "BNB",
+      "side": "LONG",
+      "pnl": 1.1,
+      "bal": 27.6
+    },
+    {
+      "time": "2026-12-04 06:22",
+      "coin": "SOL",
+      "side": "SHORT",
+      "pnl": -0.67,
+      "bal": 26.93
+    },
+    {
+      "time": "2026-12-04 06:41",
+      "coin": "ZEC",
+      "side": "SHORT",
+      "pnl": -0.63,
+      "bal": 26.3
     }
   ]
 }
