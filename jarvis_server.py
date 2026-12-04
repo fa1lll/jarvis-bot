@@ -8,7 +8,7 @@ from train import build_v0_features
 from hl_orderflow import HyperliquidOrderflowShield,check_news_volatility_guard
 from tg_notifier import TelegramChartNotifier
 
-COINS=["ETH","SOL","BNB","XRP","ZEC"]
+COINS=["BNB","SOL","XRP","AVAX"]
 STATE_FILE,MODEL_FILE="state_v0.json","jarvis_brain_v0_gold.pkl"
 RISK_PCT,MAX_POS,HL_FEE=0.045,3,0.00045
 TG_BOT_TOKEN=os.environ.get("TG_TOKEN","")
@@ -181,7 +181,7 @@ def scan_loop(win):
       ru=pos["risk_u"];rru=1.85 if pos["side"]=="LONG" else 2.1;fu=round(pos["notional_u"]*HL_FEE,3)
       pnl=round((ru*rru-fu) if htp else (-ru-fu),2);STATE["bal"]=round(STATE["bal"]+pnl,2);STATE["peak"]=max(STATE["peak"],STATE["bal"])
       STATE["history"].append({"time":time.strftime("%Y-%m-%d %H:%M"),"coin":coin,"side":pos["side"],"pnl":pnl,"bal":STATE["bal"]})
-      rt=f"✅ TEIK +${pnl:.2f} ({coin})" if htp else f"❌ STOP -${abs(pnl):.2f} ({coin})"
+      rt=f"✅ TAKE +${pnl:.2f} ({coin})" if htp else f"❌ STOP -${abs(pnl):.2f} ({coin})"
       del STATE["positions"][coin];STATE["pos"]=next(iter(STATE["positions"].values()),None);save_state(STATE)
       send(win,{"bal":STATE["bal"],"sigTitle":f"POZICIY: {len(STATE['positions'])}/{MAX_POS}","sigInfo":"Ozhidanie setapa...","log":f"[{time.strftime('%H:%M:%S')}] {rt} - Bal: ${STATE['bal']:.2f}","jLog":f"[{time.strftime('%H:%M:%S')}] {rt} - ${STATE['bal']:.2f}","sound":1})
       try:
@@ -191,9 +191,10 @@ def scan_loop(win):
       except Exception:pass
      continue
     if mp<0.45 or abs(px-op)>1.45*atr:continue
-    lth=56.5 if coin=="ZEC" else 53.5
-    if pl>ps and pl>=lth and rsi<63.0:cands.append((pl,coin,"LONG",px,atr,df5_m))
-    elif ((not tu) or ps>pl) and ps>=51.8 and rsi>30.0:cands.append((ps,coin,"SHORT",px,atr,df5_m))
+    amed=float((df5_m["h"]-df5_m["l"]).rolling(14).mean().rolling(288,min_periods=20).median().iloc[-1]); bm=float(btc_m["c"].iloc[-1])>float(btc_m["c"].rolling(2016,min_periods=1).mean().iloc[-1])
+    if atr<0.78*amed:continue
+    if tu and pl>=(52.5 if bm else 62.0) and rsi<65.0:cands.append((pl,coin,"LONG",px,atr,df5_m))
+    elif (not tu) and ps>=(51.8 if not bm else 62.0) and rsi>30.0:cands.append((ps,coin,"SHORT",px,atr,df5_m))
    except Exception as e:print("[ERR]",e,flush=True)
   for pv,coin,cs,px,atr,df5_m in sorted(cands,reverse=True)[:max(0,MAX_POS-len(STATE["positions"]))]:
    try:
@@ -208,7 +209,7 @@ def scan_loop(win):
     hr=HL_SHIELD.analyze_orderbook_and_tape(f"{coin}-USD",cs,tp)
     if not hr["ok"]:send(win,{"log":f"[{time.strftime('%H:%M:%S')}] 🚫 HL Shield {coin}: {', '.join(hr['reasons'])}"});continue
     tp=hr["adjusted_tp"];dd=(STATE["peak"]-STATE["bal"])/max(STATE["peak"],1.0)*100.0
-    ru=round(STATE["bal"]*(RISK_PCT*(0.5 if dd>8.0 else 1.0)),2);nu=round(ru/max(sld/en,0.002),1)
+    ru=round(STATE["bal"]*(RISK_PCT),2);nu=round(ru/max(sld/en,0.002),1)
     po={"coin":coin,"side":cs,"entry":en,"sl":sl,"tp":tp,"risk_u":ru,"notional_u":nu}
     STATE["positions"][coin]=po;STATE["pos"]=po;save_state(STATE)
     ic="🟢 LONG" if cs=="LONG" else "🔴 SHORT"
