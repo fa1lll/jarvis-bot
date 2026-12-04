@@ -159,6 +159,7 @@ def train_gold_brain(win=None):
   time.sleep(8)
 
 
+TG_BOT=TelegramChartNotifier(bot_token=TG_BOT_TOKEN,chat_id=TG_CHAT_ID,proxy_url=PROXY_URL or None)
 TG_BOT.bind_live(STATE,LIVE_PROBS)
 if __name__=="__main__":
  print("[SERVER] Starting J.A.R.V.I.S. V0+ TOP-30 24/7...")
