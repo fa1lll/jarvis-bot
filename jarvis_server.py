@@ -85,66 +85,6 @@ def train_gold_brain(win=None):
  joblib.dump(pl,MODEL_FILE)
  if win:send(win,{"log":f"[{time.strftime('%H:%M:%S')}] V0+ GOLD obuchen!"})
  return pl
-
-def load_or_train_brain():
- if os.path.exists(MODEL_FILE):
-  try:
-   pl=joblib.load(MODEL_FILE)
-   if(pd.Timestamp.now(tz="UTC")-pd.Timestamp(pl.get("trained_at","2020-01-01T00:00:00Z")))<pd.Timedelta(hours=24):return pl
-  except Exception as e:print("[ERR]",e,flush=True)
- return train_gold_brain()
-
-STATE=load_state()
-BRAIN=joblib.load(MODEL_FILE) if os.path.exists(MODEL_FILE) else None
-HL_SHIELD=HyperliquidOrderflowShield(proxy_url=PROXY_URL or None)
-LIVE_PROBS={}
-LIVE_PROBS={}
-TG_BOT=TelegramChartNotifier(bot_token=TG_BOT_TOKEN,chat_id=TG_CHAT_ID,proxy_url=PROXY_URL or None)
-def check_1m_sniper_trigger(coin,side):
- try:
-  df1m=fetch_candles(coin,"1d","1m").rename(columns={"o":"Open","h":"High","l":"Low","c":"Close"}).tail(8)
-  if len(df1m)<5:return True,0.0,"1m fallback"
-  o,h,l,c=df1m["Open"].values,df1m["High"].values,df1m["Low"].values,df1m["Close"].values
-  px=float(c[-1])
-  if side=="LONG":
-   if min(l[-4:-1])<max(h[-6:-2]) and (c[-1]>o[-1]) and (c[-1]>h[-2] or c[-1]>(h[-2]+l[-2])/2.0):return True,px,"1m Snaiper: otkat + razvorot vverh"
-   return False,px,"1m ozhidanie otkata v long"
-  else:
-   if max(h[-4:-1])>min(l[-6:-2]) and (c[-1]<o[-1]) and (c[-1]<l[-2] or c[-1]<(h[-2]+l[-2])/2.0):return True,px,"1m Snaiper: otskok + slom vniz"
-   return False,px,"1m ozhidanie otskoka v short"
- except Exception:return True,0.0,"1m skip"
-
-def send(win,data):
- try:win.evaluate_js(f"updateUI({json.dumps(data,ensure_ascii=False)})")
- except Exception as e:print("[ERR]",e,flush=True)
-
-def push_coin(win,coin):
- d=STATE["cache"].get(coin)
- if not d:return
- send(win,{"coin":coin,"price":d["price"],"trend":d["trend"],"pLong":d["pLong"],"pShort":d["pShort"],"pats":d["pats"]})
- try:
-  sig=STATE["positions"].get(coin)
-  win.evaluate_js(f"drawTV({json.dumps(d['tv'])},{json.dumps(sig)})")
- except Exception as e:print("[ERR]",e,flush=True)
-
-class API:
- def set_coin(self,coin):
-  if coin in COINS:STATE["coin"]=coin;push_coin(win,coin)
-
-def scan_loop(win):
- global BRAIN;time.sleep(1.2)
- if BRAIN is None:BRAIN=train_gold_brain(win)
- send(win,{"bal":STATE["bal"],"log":f"[{time.strftime('%H:%M:%S')}] J.A.R.V.I.S. V0+ GOLD zapushen - Risk 4.5% - Do {MAX_POS} poz."})
- try:
-  import urllib.request as ur,urllib.parse as up
-  u_tg="".join(["ht","tps://tg-jarvis.","bordenis926.workers.dev/bot"])+TG_BOT_TOKEN+"/sendMessage?chat_id="+TG_CHAT_ID+"&text="+up.quote(f"🤖 J.A.R.V.I.S. V0+ GOLD подключён!\n💰 Демо-баланс: ${STATE['bal']:.2f} (Риск 4.5%, до {MAX_POS} поз.)")
-  ur.urlopen(ur.Request(u_tg,headers={"User-Agent":"Mozilla/5.0"}),timeout=8)
- except Exception as e:print("[TG]",e,flush=True)
- try:
-  import urllib.request as ur,urllib.parse as up
-  u_tg="".join(["ht","tps://tg-jarvis.","bordenis926.workers.dev/bot"])+TG_BOT_TOKEN+"/sendMessage?chat_id="+TG_CHAT_ID+"&text="+up.quote(f"🤖 J.A.R.V.I.S. V0+ GOLD подключён!\n💰 Демо-баланс: ${STATE['bal']:.2f} (Риск 4.5%, до {MAX_POS} поз.)")
-  ur.urlopen(ur.Request(u_tg,headers={"User-Agent":"Mozilla/5.0"}),timeout=8)
- except Exception as e:print("[TG]",e,flush=True)
  while True:
   try:
    if(pd.Timestamp.now(tz="UTC")-pd.Timestamp(BRAIN.get("trained_at","2020-01-01T00:00:00Z")))>=pd.Timedelta(hours=24):BRAIN=train_gold_brain(win)
