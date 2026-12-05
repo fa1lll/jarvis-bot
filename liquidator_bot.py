@@ -58,7 +58,7 @@ for _ in range(3):
  try: seq_sess.post(SEQ,json=dict(jsonrpc="2.0",method="eth_chainId",params=[],id=1),timeout=3); sp.append(round((time.time()-t0)*1000))
  except Exception: pass
 r_ping=min(rp) if rp else 999; s_ping=min(sp) if sp else 999
-tg(f"[LIVE-SNIPER V3.1] 1.35x GasBuffer + FreeSim! Alchemy({r_ping}ms) + Seq({s_ping}ms) - Gas: {bal} ETH")
+tg(f"[LIVE-SNIPER V3.1] 1.35x Gas + Cap 0.6Gwei + FreeSim! Alchemy({r_ping}ms) + Seq({s_ping}ms) - Gas: {bal} ETH")
 while True:
  try:
   now=time.time()
@@ -75,7 +75,7 @@ while True:
     hf=int.from_bytes(r[1][160:192],"big")/1e18
     if 0<hf<1.0 and now-TRIED.get(u,0)>60 and SHOTS<12:
      TRIED[u]=now
-     if GAS_PX>1500000000: continue
+     if GAS_PX>600000000: continue
      pair=CACHE.get(u) or find_best_pair(u)
      if not DRY_RUN and acc and liq and pair:
       call_data=liq.encode_abi("liquidate",[pair[0],pair[1],u,pair[2],pair[3],10000])
